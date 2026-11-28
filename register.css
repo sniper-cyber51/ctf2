@@ -1,0 +1,276 @@
+:root {
+    --bg-dark: #0a0e17;
+    --bg-card: rgba(15, 23, 42, 0.88);
+    --cyber-blue: #00e5ff;
+    --cyber-neon: #00ff9d;
+    --cyber-pink: #ff0055;
+    --cyber-yellow: #ffb703;
+    --text-main: #e2e8f0;
+    --text-muted: #94a3b8;
+    --font-mono: 'Fira Code', monospace;
+    --font-title: 'Orbitron', sans-serif;
+    --font-body: 'Rajdhani', sans-serif;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    background-color: var(--bg-dark);
+    background-image:
+        radial-gradient(circle at 20% 20%, rgba(0, 255, 157, 0.08), transparent 40%),
+        radial-gradient(circle at 80% 80%, rgba(0, 229, 255, 0.08), transparent 40%);
+    color: var(--text-main);
+    font-family: var(--font-body);
+    font-size: 18px;
+    min-height: 100vh;
+    overflow-x: hidden;
+    position: relative;
+}
+
+.scanlines {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%);
+    background-size: 100% 4px;
+    z-index: 10;
+    pointer-events: none;
+    opacity: 0.55;
+}
+
+.container {
+    position: relative;
+    z-index: 1;
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 24px 20px;
+}
+
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+    padding: 18px 24px;
+    background: rgba(10, 14, 23, 0.9);
+    border: 1px solid rgba(0, 255, 157, 0.25);
+    border-radius: 8px;
+    box-shadow: 0 0 20px rgba(0, 255, 157, 0.1);
+    backdrop-filter: blur(10px);
+    margin-bottom: 28px;
+}
+
+.logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-family: var(--font-title);
+    font-size: 1.4rem;
+    color: var(--cyber-neon);
+    letter-spacing: 2px;
+    text-shadow: 0 0 10px rgba(0, 255, 157, 0.5);
+}
+
+.logo-icon {
+    width: 30px;
+    height: 30px;
+    fill: var(--cyber-neon);
+    filter: drop-shadow(0 0 6px var(--cyber-neon));
+}
+
+.back-btn {
+    display: inline-block;
+    text-decoration: none;
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    color: var(--cyber-blue);
+    border: 1px solid rgba(0, 229, 255, 0.45);
+    background: rgba(0, 229, 255, 0.08);
+    padding: 8px 16px;
+    border-radius: 6px;
+    transition: all 0.2s ease;
+}
+
+.back-btn:hover {
+    background: rgba(0, 229, 255, 0.2);
+    box-shadow: 0 0 12px rgba(0, 229, 255, 0.35);
+}
+
+.banner {
+    background: linear-gradient(135deg, rgba(0, 255, 157, 0.12) 0%, rgba(15, 23, 42, 0.95) 60%, rgba(0, 229, 255, 0.1) 100%);
+    border: 1px solid rgba(0, 255, 157, 0.4);
+    border-radius: 10px;
+    padding: 26px 30px;
+    margin-bottom: 28px;
+    box-shadow: 0 0 25px rgba(0, 255, 157, 0.12);
+}
+
+.banner-tag {
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    color: var(--cyber-yellow);
+    letter-spacing: 1.5px;
+    margin-bottom: 8px;
+}
+
+.banner h1 {
+    font-family: var(--font-title);
+    font-size: 1.8rem;
+    color: #ffffff;
+    margin-bottom: 8px;
+}
+
+.banner-desc {
+    color: var(--text-muted);
+    font-size: 1.05rem;
+}
+
+.registry-card {
+    background: var(--bg-card);
+    border: 1px solid rgba(0, 229, 255, 0.3);
+    border-radius: 10px;
+    padding: 24px;
+    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45);
+}
+
+.registry-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 14px;
+    padding-bottom: 16px;
+    margin-bottom: 18px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.registry-stats {
+    font-family: var(--font-mono);
+    font-size: 0.95rem;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.stat-label {
+    color: var(--text-muted);
+}
+
+.stat-value {
+    color: var(--cyber-neon);
+    font-weight: 700;
+    font-size: 1.2rem;
+    background: rgba(0, 255, 157, 0.12);
+    border: 1px solid rgba(0, 255, 157, 0.35);
+    padding: 2px 12px;
+    border-radius: 4px;
+}
+
+.registry-controls {
+    display: flex;
+    gap: 10px;
+}
+
+.ctrl-btn {
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    padding: 8px 14px;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    background: transparent;
+}
+
+.export-btn {
+    color: var(--cyber-neon);
+    border: 1px solid rgba(0, 255, 157, 0.45);
+}
+
+.export-btn:hover {
+    background: rgba(0, 255, 157, 0.15);
+}
+
+.clear-btn {
+    color: var(--cyber-pink);
+    border: 1px solid rgba(255, 0, 85, 0.45);
+}
+
+.clear-btn:hover {
+    background: rgba(255, 0, 85, 0.15);
+}
+
+.table-wrapper {
+    overflow-x: auto;
+}
+
+.winners-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: var(--font-mono);
+    font-size: 0.95rem;
+}
+
+.winners-table th {
+    text-align: left;
+    padding: 12px 14px;
+    color: var(--cyber-blue);
+    border-bottom: 1px solid rgba(0, 229, 255, 0.3);
+    text-transform: uppercase;
+    font-size: 0.8rem;
+    letter-spacing: 1px;
+}
+
+.winners-table td {
+    padding: 14px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.winners-table tbody tr:hover {
+    background: rgba(0, 255, 157, 0.05);
+}
+
+.rank-col {
+    color: var(--cyber-yellow);
+    font-weight: 700;
+    width: 60px;
+}
+
+.alias-col {
+    color: var(--cyber-neon);
+    font-weight: 700;
+}
+
+.whatsapp-col {
+    color: #ffffff;
+}
+
+.date-col {
+    color: var(--text-muted);
+    font-size: 0.85rem;
+}
+
+.empty-state {
+    display: none;
+    text-align: center;
+    padding: 40px 20px;
+    font-family: var(--font-mono);
+    color: var(--text-muted);
+    border: 1px dashed rgba(255, 255, 255, 0.15);
+    border-radius: 8px;
+    margin-top: 12px;
+}
+
+footer {
+    text-align: center;
+    margin-top: 32px;
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    color: #64748b;
+}

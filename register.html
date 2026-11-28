@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CYBERGUARD // Registre des Vainqueurs</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;700&family=Orbitron:wght@600;800;900&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="register.css">
+</head>
+<body>
+    <div class="scanlines"></div>
+
+    <div class="container">
+        <header>
+            <div class="logo">
+                <svg class="logo-icon" viewBox="0 0 24 24">
+                    <path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm0 2.18l7 3.12v4.7c0 4.67-3.13 8.96-7 10.11-3.87-1.15-7-5.44-7-10.11V6.3l7-3.12z"/>
+                </svg>
+                <span>CYBERGUARD // REGISTRE</span>
+            </div>
+            <div class="header-actions">
+                <a href="index.html" class="back-btn">&larr; Retour au Challenge</a>
+            </div>
+        </header>
+
+        <section class="banner">
+            <div class="banner-tag">HALL OF FAME // #CTF-001</div>
+            <h1>LISTE DES PARTICIPANTS VALIDÉS</h1>
+            <p class="banner-desc">
+                Participants ayant déjoué le verrouillage DOM et validé le flag avec succès.
+            </p>
+        </section>
+
+        <section class="registry-card">
+            <div class="registry-header">
+                <div class="registry-stats">
+                    <span class="stat-label">TOTAL VALIDÉ :</span>
+                    <span id="winners-count" class="stat-value">0</span>
+                </div>
+                <div class="registry-controls">
+                    <button type="button" id="export-btn" class="ctrl-btn export-btn">Exporter CSV</button>
+                    <button type="button" id="clear-btn" class="ctrl-btn clear-btn">Vider la liste</button>
+                </div>
+            </div>
+
+            <div class="table-wrapper">
+                <table class="winners-table">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Nom de code / Pseudonyme</th>
+                            <th>Numéro WhatsApp</th>
+                            <th>Date de validation</th>
+                        </tr>
+                    </thead>
+                    <tbody id="winners-body"></tbody>
+                </table>
+                <div id="empty-state" class="empty-state">
+                    Aucun agent n'a encore validé le challenge.
+                </div>
+            </div>
+        </section>
+
+        <footer>
+            CYBERGUARD LABS &copy; 2026 // Registre des participants validés.
+        </footer>
+    </div>
+
+    <script>
+        const STORAGE_KEY = 'cyberguard_winners';
+
+        function escapeHtml(str) {
+            const div = document.createElement('div');
+            div.textContent = str;
+            return div.innerHTML;
+        }
+
+        function getWinners() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                return raw ? JSON.parse(raw) : [];
+            } catch (e) {
+                return [];
+            }
+        }
+
+        function renderWinners() {
+            const winners = getWinners();
+            const tbody = document.getElementById('winners-body');
+            const emptyState = document.getElementById('empty-state');
+            const countEl = document.getElementById('winners-count');
+
+            countEl.textContent = winners.length;
+            tbody.innerHTML = '';
+
+            if (winners.length === 0) {
+                emptyState.style.display = 'block';
+                return;
+            }
+
+            emptyState.style.display = 'none';
+            winners.forEach((winner, index) => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td class="rank-col">${String(index + 1).padStart(2, '0')}</td>
+                    <td class="alias-col">${escapeHtml(winner.alias)}</td>
+                    <td class="whatsapp-col">${escapeHtml(winner.whatsapp)}</td>
+                    <td class="date-col">${escapeHtml(winner.date || '-')}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        document.getElementById('export-btn').addEventListener('click', () => {
+            const winners = getWinners();
+            if (winners.length === 0) {
+                alert('La liste est vide.');
+                return;
+            }
+            const header = 'Rang,Pseudonyme,WhatsApp,Date\n';
+            const rows = winners.map((w, i) =>
+                `${i + 1},"${(w.alias || '').replace(/"/g, '""')}","${(w.whatsapp || '').replace(/"/g, '""')}","${(w.date || '').replace(/"/g, '""')}"`
+            ).join('\n');
+            const blob = new Blob([header + rows], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'cyberguard-vainqueurs.csv';
+            a.click();
+            URL.revokeObjectURL(url);
+        });
+
+        document.getElementById('clear-btn').addEventListener('click', () => {
+            if (confirm('Voulez-vous vraiment vider la liste des vainqueurs ?')) {
+                localStorage.removeItem(STORAGE_KEY);
+                renderWinners();
+            }
+        });
+
+        window.addEventListener('storage', (e) => {
+            if (e.key === STORAGE_KEY) {
+                renderWinners();
+            }
+        });
+
+        renderWinners();
+    </script>
+</body>
+</html>

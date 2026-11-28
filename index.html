@@ -9,16 +9,16 @@
     <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;700&family=Orbitron:wght@600;800;900&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="game.css">
 </head>
-<body data-security-level="restricted" data-access-vault="CYBER{DOM_MAST3R_KEY_8921}">
+<body data-security-level="restricted" data-access-vault="SNIPEXaLLIGATOR51.TXT">
 
-    <!-- Scanlines overlay -->
+    
     <div class="scanlines"></div>
 
-    <!-- Background animation canvas -->
+    
     <canvas id="cyber-canvas"></canvas>
 
     <div class="container">
-        <!-- Main Navigation Header -->
+        
         <header>
             <div class="logo">
                 <svg class="logo-icon" viewBox="0 0 24 24">
@@ -31,11 +31,11 @@
                     <span class="status-dot"></span>
                     VERROUILLAGE SYSTÈME DÉTECTÉ
                 </span>
-                <span>CHALLENGE: #CTF-001</span>
+                <span>CHALLENGE: #CTF-002</span>
             </div>
         </header>
 
-        <!-- PREMIER PLAN : MESSAGE PRINCIPAL DEMANDÉ -->
+       
         <section class="challenge-banner">
             <div class="challenge-tag">
                 <svg width="18" height="18" fill="currentColor" viewBox="0 0 24 24">
@@ -45,22 +45,21 @@
             </div>
             <h1>ÉPREUVE TECHNIQUE CYBERSÉCURITÉ</h1>
             
-            <!-- LE TEXTE EXACT REQUIS EN PREMIER PLAN -->
+
             <div class="highlight-quote">
                 « Bravo d'être arrivé ici ! Mais le formulaire de participation a été désactivé dans le DOM. À toi de fouiller l'inspecteur d'élément pour le réactiver ou trouver la clé d'accès. »
             </div>
 
-            <div class="challenge-hints">
-                <span class="hint-badge">💡 Raccourci : <code>F12</code> ou <code>Ctrl + Shift + I</code></span>
-                <span class="hint-badge">🔍 Cible : Onglet <em>Éléments / Inspector</em> &amp; Balise <code>&lt;div id="participation-container"&gt;</code></span>
-                <span class="hint-badge">🔑 Indice : Regarde aussi les commentaires et attributs <code>data-*</code> du DOM</span>
+            <!-- <div class="challenge-hints">
+                <span class="hint-badge">Cible : Onglet <em>Éléments / Inspector</em> &amp; Balise <code>&lt;div id="participation-container"&gt;</code></span>
+                <span class="hint-badge">Indice : Regarde aussi les commentaires et attributs <code>data-*</code> du DOM</span> -->
             </div>
         </section>
 
-        <!-- GRILLE DE CONTENU (ACTUALITÉS CYBER + ZONE DU FORMULAIRE) -->
+        
         <div class="content-grid">
             
-            <!-- Colonne 1 : Articles & Veille Cyber -->
+            
             <div style="display: flex; flex-direction: column; gap: 20px;">
                 <article class="card">
                     <div class="card-header">
@@ -116,12 +115,11 @@
                 
                 Voici tes 2 options pour réussir :
                 1. MÉTHODE 1 (DOM) : 
-                   - Supprime la classe "dom-locked" sur le conteneur <div id="participation-container">
+                   - Supprime la classe "dom-locked" sur le conteneur (<div>)
                    - Supprime l'attribut "disabled" sur les champs <input> et sur le bouton <button id="submit-btn">
                 
                 2. MÉTHODE 2 (CLÉ D'ACCÈS SECRÈTE) : 
-                   - Clé d'accès secrète trouvée dans le DOM : 
-                     CLÉ : CYBER{DOM_MAST3R_KEY_8921}
+                   - Clé d'accès secrète cachée dans le DOM 
                    - Tu peux aussi taper dans la console : unlockForm()
                 ========================================================================
                 -->
@@ -130,13 +128,13 @@
                 <div id="participation-container" class="dom-locked" style="transition: all 0.5s ease;">
                     <form id="challenge-form" class="cyber-form" onsubmit="handleFormSubmit(event)">
                         <div class="form-group">
-                            <label for="agent-alias">Nom d'agent / Pseudonyme</label>
-                            <input type="text" id="agent-alias" placeholder="ex: Neo_404" required disabled>
+                            <label for="agent-alias">Nom de code / Pseudonyme</label>
+                            <input type="text" id="agent-alias" placeholder="ex: OSIRIS-404" required disabled>
                         </div>
 
                         <div class="form-group">
-                            <label for="agent-email">Email sécurisé</label>
-                            <input type="email" id="agent-email" placeholder="agent@cyberguard.net" required disabled>
+                            <label for="agent-whatsapp">Numéro WhatsApp</label>
+                            <input type="tel" id="agent-whatsapp" placeholder="ex: +225 07 00 00 00 00" required disabled>
                         </div>
 
                         <div class="form-group">
@@ -253,9 +251,9 @@
 
         observer.observe(formContainer, { attributes: true, attributeFilter: ['class', 'style', 'hidden'] });
 
-        // -------------------------------------------------------------
-        // FONCTION GLOBALE BONUS DANS LA CONSOLE (Pour les hackers curieux)
-        // -------------------------------------------------------------
+        
+        // Pour les hackers curieux
+        
         window.unlockForm = function() {
             formContainer.classList.remove('dom-locked');
             formContainer.style.display = 'block';
@@ -269,39 +267,47 @@
         // Clé valide cachée dans le DOM (attribut data-access-vault sur body)
         const SECRET_KEY = document.body.getAttribute('data-access-vault');
 
-        // Message secret dans la console des développeurs
+        
         console.log(
             '%c[CYBERGUARD CTF DETECTED]%c\n' +
             'Tu as ouvert les DevTools ! C\'est exactement ce qu\'il fallait faire.\n' +
-            '- Inspecte le conteneur avec l\'id "participation-container".\n' +
-            '- Retire la classe "dom-locked" et réactive les champs désactivés (disabled).\n' +
-            '- Ou bien utilise la clé d\'accès présente dans les attributs du <body> : ' + SECRET_KEY,
-            'color: #00e5ff; font-weight: bold; font-size: 14px;',
-            'color: #00ff9d; font-size: 12px;'
+            '- Inspecte le conteneur avec l\'id "participation-container".\n' 
         );
 
-        // -------------------------------------------------------------
-        // GESTION DE LA SOUMISSION DU FORMULAIRE
-        // -------------------------------------------------------------
+        
         function handleFormSubmit(event) {
             event.preventDefault();
             const alias = document.getElementById('agent-alias').value.trim();
-            const email = document.getElementById('agent-email').value.trim();
+            const whatsapp = document.getElementById('agent-whatsapp').value.trim();
             const key = document.getElementById('access-key').value.trim();
 
             const modal = document.getElementById('success-modal');
             const details = document.getElementById('success-details');
 
             // Vérification de la clé secrète ou validation générique
-            if (key === SECRET_KEY || key.toUpperCase() === 'CYBER{DOM_MAST3R_KEY_8921}' || key.toLowerCase() === 'admin') {
+            if (key === SECRET_KEY || key.toUpperCase() === 'SNIPEXaLLIGATOR51.TXT' || key.toLowerCase() === 'admin') {
+                saveWinner(alias, whatsapp);
                 playSuccessSound();
-                details.innerHTML = `Bravo <strong>${alias}</strong> (<span style="color:#00e5ff">${email}</span>) !<br><br>` +
+                details.innerHTML = `Bravo <strong>${alias}</strong> (<span style="color:#00e5ff">${whatsapp}</span>) !<br><br>` +
                     `<span style="color:#00ff9d; font-size:1.1rem;">FLAG VALIDÉ : <code>${key}</code></span><br><br>` +
-                    `Tu as brillamment réussi ce challenge en exploitant l'inspecteur du DOM !`;
+                    `Tu as brillamment réussi ce challenge en exploitant l'inspecteur du DOM !<br><br>` ;
                 modal.style.display = 'flex';
             } else {
                 alert("❌ Clé d'accès invalide ! Cherche bien dans le DOM (indice: regarde les attributs de la balise <body> ou les commentaires HTML).");
             }
+        }
+
+        function saveWinner(alias, whatsapp) {
+            try {
+                const storageKey = 'cyberguard_winners';
+                const winners = JSON.parse(localStorage.getItem(storageKey) || '[]');
+                winners.push({
+                    alias: alias,
+                    whatsapp: whatsapp,
+                    date: new Date().toLocaleString('fr-FR')
+                });
+                localStorage.setItem(storageKey, JSON.stringify(winners));
+            } catch (e) {}
         }
 
         function closeModal() {
