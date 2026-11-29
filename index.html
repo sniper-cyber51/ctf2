@@ -182,11 +182,66 @@
                 Félicitations ! Tu as déjoué le piège du DOM et validé le formulaire avec succès.<br>
                 Ton profil est désormais inscrit dans le registre d'élite CyberGuard.
             </p>
+             <p>
+                https://hack2algo.vercel.app/
+             </p>           
+       
             <button class="close-btn" onclick="closeModal()">Fermer le terminal</button>
         </div>
     </div>
 
     <script>
+        // -------------------------------------------------------------
+        // CONFIG CTF TRACKING
+        // -------------------------------------------------------------
+        const ETAPE_ACTUELLE = 2;  // ← Numéro de ce site CTF (1, 2, 3, 4, 5)
+        const PROXY_URL = "https://votre-projet.vercel.app/api/track";  // ← URL du proxy Vercel
+
+        // Récupérer l'IP publique du joueur via un service gratuit
+        async function getPlayerIP() {
+            try {
+                const res = await fetch('https://api.ipify.org?format=json');
+                const data = await res.json();
+                return data.ip;
+            } catch (e) {
+                return 'IP-inconnue';
+            }
+        }
+
+        // Envoyer le signal de visite au proxy (une seule fois par session)
+        async function notifyCTFVisit() {
+            if (sessionStorage.getItem('ctf_visit_' + ETAPE_ACTUELLE)) return;
+            try {
+                const ip = await getPlayerIP();
+                window.__PLAYER_IP = ip;
+                await fetch(PROXY_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ step: ETAPE_ACTUELLE, ip: ip })
+                });
+                sessionStorage.setItem('ctf_visit_' + ETAPE_ACTUELLE, 'true');
+            } catch (e) {}
+        }
+        notifyCTFVisit();
+
+        // Envoyer le signal de flag validé (avec pseudo + whatsapp)
+        async function notifyCTFFlag(alias, whatsapp, flag) {
+            try {
+                const ip = window.__PLAYER_IP || await getPlayerIP();
+                await fetch(PROXY_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        step: ETAPE_ACTUELLE,
+                        ip: ip,
+                        alias: alias,
+                        whatsapp: whatsapp,
+                        flag: flag
+                    })
+                });
+            } catch (e) {}
+        }
+
         // -------------------------------------------------------------
         // ANIMATION CANVAS (Matrix Rain & Cyber Grid Effect)
         // -------------------------------------------------------------
@@ -287,6 +342,7 @@
             // Vérification de la clé secrète ou validation générique
             if (key === SECRET_KEY || key.toUpperCase() === 'SNIPEXaLLIGATOR51.TXT' || key.toLowerCase() === 'admin') {
                 saveWinner(alias, whatsapp);
+                notifyCTFFlag(alias, whatsapp, key);
                 playSuccessSound();
                 details.innerHTML = `Bravo <strong>${alias}</strong> (<span style="color:#00e5ff">${whatsapp}</span>) !<br><br>` +
                     `<span style="color:#00ff9d; font-size:1.1rem;">FLAG VALIDÉ : <code>${key}</code></span><br><br>` +
