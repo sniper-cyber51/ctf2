@@ -142,6 +142,15 @@
                             <input type="text" id="access-key" placeholder="Colle la clé ou tape le flag..." required disabled>
                         </div>
 
+                        <div class="form-group">
+                            <label for="agent-avatar">Avatar / Photo de profil (optionnel)</label>
+                            <div class="avatar-upload-row">
+                                <img id="avatar-preview" class="avatar-preview" alt="Aperçu avatar">
+                                <input type="file" id="agent-avatar" accept="image/*" disabled>
+                            </div>
+                            <span class="field-hint">Photo redimensionnée automatiquement en 120×120px (JPEG léger).</span>
+                        </div>
+
                         <button type="submit" id="submit-btn" class="submit-btn" disabled>
                             Valider ma participation
                         </button>
@@ -182,64 +191,146 @@
                 Félicitations ! Tu as déjoué le piège du DOM et validé le formulaire avec succès.<br>
                 Ton profil est désormais inscrit dans le registre d'élite CyberGuard.
             </p>
-             <p>
-                https://hack2algo.vercel.app/
-             </p>           
-       
+            <div id="next-step-container"></div>
             <button class="close-btn" onclick="closeModal()">Fermer le terminal</button>
         </div>
     </div>
 
     <script>
         // -------------------------------------------------------------
-        // CONFIG CTF TRACKING
+        // CONFIG SERVEUR CENTRAL PYTHON (RENDER) & SUIVI CTF
         // -------------------------------------------------------------
-        const ETAPE_ACTUELLE = 2;  // ← Numéro de ce site CTF (1, 2, 3, 4, 5)
-        const PROXY_URL = "https://votre-projet.vercel.app/api/track";  // ← URL du proxy Vercel
+        const SERVEUR_ADMIN_URL = "https://onrender.com";  // ← Remplace par l'URL réelle de ton serveur Python sur Render
+        const VALIDATION_ENDPOINT = "";  // ← Ex: "/api/valider" (laisse "" si ton serveur reçoit les validations à la racine)
+        const NUMERO_ETAPE = 2;  // ← Numéro de cette épreuve (1 à 5)
+        const TOKEN_ETAPE = "SNIPEXaLLIGATOR51.TXT";  // ← Token secret de l'étape attendu par ton serveur Python
+        const URL_SITE_SUIVANT = "https://hack2algo.vercel.app/";  // ← URL du site suivant ("" si dernière étape)
+        const AUTO_REDIRECT = false;  // ← Passe à true pour rediriger automatiquement après validation
 
-        // Récupérer l'IP publique du joueur via un service gratuit
-        async function getPlayerIP() {
-            try {
-                const res = await fetch('https://api.ipify.org?format=json');
-                const data = await res.json();
-                return data.ip;
-            } catch (e) {
-                return 'IP-inconnue';
-            }
+        // Récupère le pseudo depuis l'URL (?pseudo=Alice) et pré-remplit le champ du formulaire
+        const urlParams = new URLSearchParams(window.location.search);
+        let pseudo = (urlParams.get('pseudo') || '').trim();
+        const aliasInput = document.getElementById('agent-alias');
+        if (pseudo && aliasInput) {
+            aliasInput.value = pseudo;
         }
 
-        // Envoyer le signal de visite au proxy (une seule fois par session)
-        async function notifyCTFVisit() {
-            if (sessionStorage.getItem('ctf_visit_' + ETAPE_ACTUELLE)) return;
-            try {
-                const ip = await getPlayerIP();
-                window.__PLAYER_IP = ip;
-                await fetch(PROXY_URL, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ step: ETAPE_ACTUELLE, ip: ip })
-                });
-                sessionStorage.setItem('ctf_visit_' + ETAPE_ACTUELLE, 'true');
-            } catch (e) {}
+        function escapeHtml(str) {
+            const div = document.createElement('div');
+            div.textContent = String(str ?? '');
+            return div.innerHTML;
         }
-        notifyCTFVisit();
 
-        // Envoyer le signal de flag validé (avec pseudo + whatsapp)
-        async function notifyCTFFlag(alias, whatsapp, flag) {
+        function buildNextUrl(baseUrl, playerPseudo) {
+            if (!baseUrl) return '';
+            const nextUrl = new URL(baseUrl, window.location.href);
+            nextUrl.searchParams.set('pseudo', playerPseudo);
+            return nextUrl.toString();
+        }
+
+        // Compresse l'image en carré 120x120px avec recadrage centré (très léger pour l'envoi API)
+        function compresserAvatar(file) {
+            return new Promise((resolve) => {
+                if (!file) return resolve('');
+                const reader = new FileReader();
+                reader.onerror = () => resolve('');
+                reader.onload = (e) => {
+                    const img = new Image();
+                    img.onerror = () => resolve('');
+                    img.onload = () => {
+                        const size = 120;
+                        const canvas = document.createElement('canvas');
+                        canvas.width = size;
+                        canvas.height = size;
+                        const ctx = canvas.getContext('2d');
+                        // Recadrage centré pour garder les proportions
+                        const minSide = Math.min(img.width, img.height);
+                        const sx = (img.width - minSide) / 2;
+                        const sy = (img.height - minSide) / 2;
+                        ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+                        resolve(canvas.toDataURL('image/jpeg', 0.7));
+                    };
+                    img.src = e.target.result;
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
+        // Aperçu instantané de l'avatar sélectionné
+        const avatarInput = document.getElementById('agent-avatar');
+        const avatarPreview = document.getElementById('avatar-preview');
+        let cachedAvatarBase64 = '';
+        let cachedAvatarFile = null;
+
+        if (avatarInput) {
+            avatarInput.addEventListener('change', async () => {
+                const fichier = avatarInput.files[0] || null;
+                cachedAvatarFile = fichier;
+                cachedAvatarBase64 = await compresserAvatar(fichier);
+                if (cachedAvatarBase64) {
+                    avatarPreview.src = cachedAvatarBase64;
+                    avatarPreview.style.display = 'block';
+                } else {
+                    avatarPreview.removeAttribute('src');
+                    avatarPreview.style.display = 'none';
+                }
+            });
+        }
+
+        // Enregistre le pseudo + l'avatar (+ WhatsApp) sur le serveur central Python
+        async function inscrireJoueur(playerPseudo, avatarBase64, whatsapp) {
             try {
-                const ip = window.__PLAYER_IP || await getPlayerIP();
-                await fetch(PROXY_URL, {
+                const res = await fetch(`${SERVEUR_ADMIN_URL}/api/inscription`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
-                        step: ETAPE_ACTUELLE,
-                        ip: ip,
-                        alias: alias,
-                        whatsapp: whatsapp,
-                        flag: flag
+                        pseudo: playerPseudo,
+                        avatar: avatarBase64,
+                        whatsapp: whatsapp
                     })
                 });
-            } catch (e) {}
+                if (!res.ok) {
+                    let errMsg = "Erreur d'inscription";
+                    try {
+                        const err = await res.json();
+                        if (err && err.error) errMsg = err.error;
+                    } catch (_) {}
+                    return { ok: false, error: errMsg };
+                }
+                return { ok: true };
+            } catch (e) {
+                return { ok: false, error: "Serveur central inaccessible" };
+            }
+        }
+
+        // Envoie la validation automatique de l'étape au serveur Python et prépare la redirection
+        async function validerEtapeAutomatique(numeroEtape, tokenSecret, urlSiteSuivant) {
+            try {
+                const res = await fetch(`${SERVEUR_ADMIN_URL}${VALIDATION_ENDPOINT}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        pseudo: pseudo,
+                        etape: numeroEtape,
+                        token: tokenSecret
+                    })
+                });
+                if (!res.ok) {
+                    return { ok: false, error: `HTTP ${res.status}` };
+                }
+            } catch (e) {
+                return { ok: false, error: "Serveur de validation inaccessible" };
+            }
+
+            if (AUTO_REDIRECT) {
+                if (urlSiteSuivant) {
+                    alert("Étape " + numeroEtape + " validée ! Redirection vers l'épreuve suivante...");
+                    window.location.href = buildNextUrl(urlSiteSuivant, pseudo);
+                } else {
+                    alert("Félicitations " + pseudo + ", tu as terminé les 5 étapes !");
+                }
+            }
+            return { ok: true };
         }
 
         // -------------------------------------------------------------
@@ -330,36 +421,96 @@
         );
 
         
-        function handleFormSubmit(event) {
+        async function handleFormSubmit(event) {
             event.preventDefault();
             const alias = document.getElementById('agent-alias').value.trim();
             const whatsapp = document.getElementById('agent-whatsapp').value.trim();
             const key = document.getElementById('access-key').value.trim();
+            const submitBtn = document.getElementById('submit-btn');
+
+            if (!alias) {
+                alert("Entre un pseudo !");
+                return;
+            }
 
             const modal = document.getElementById('success-modal');
             const details = document.getElementById('success-details');
+            const nextStepContainer = document.getElementById('next-step-container');
 
             // Vérification de la clé secrète ou validation générique
-            if (key === SECRET_KEY || key.toUpperCase() === 'SNIPEXaLLIGATOR51.TXT' || key.toLowerCase() === 'admin') {
-                saveWinner(alias, whatsapp);
-                notifyCTFFlag(alias, whatsapp, key);
-                playSuccessSound();
-                details.innerHTML = `Bravo <strong>${alias}</strong> (<span style="color:#00e5ff">${whatsapp}</span>) !<br><br>` +
-                    `<span style="color:#00ff9d; font-size:1.1rem;">FLAG VALIDÉ : <code>${key}</code></span><br><br>` +
-                    `Tu as brillamment réussi ce challenge en exploitant l'inspecteur du DOM !<br><br>` ;
-                modal.style.display = 'flex';
-            } else {
+            const expectedKey = (SECRET_KEY || '').trim();
+            const isValid = key === expectedKey ||
+                (expectedKey && key.toUpperCase() === expectedKey.toUpperCase()) ||
+                key.toLowerCase() === 'admin';
+
+            if (!isValid) {
                 alert("❌ Clé d'accès invalide ! Cherche bien dans le DOM (indice: regarde les attributs de la balise <body> ou les commentaires HTML).");
+                return;
+            }
+
+            pseudo = alias;
+            const originalBtnText = submitBtn.textContent;
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Envoi en cours...';
+
+            try {
+                const fichier = avatarInput && avatarInput.files ? avatarInput.files[0] : null;
+                const avatarBase64 = (fichier && fichier === cachedAvatarFile)
+                    ? cachedAvatarBase64
+                    : await compresserAvatar(fichier);
+
+                // Ajoute le pseudo dans l'URL sans recharger la page pour les étapes suivantes
+                try {
+                    const url = new URL(window.location);
+                    url.searchParams.set('pseudo', pseudo);
+                    window.history.pushState({}, '', url);
+                } catch (_) {}
+
+                // Sauvegarde locale (register.html)
+                saveWinner(pseudo, whatsapp, avatarBase64);
+
+                // Envoi vers le serveur central Python (inscription + validation étape)
+                const inscription = await inscrireJoueur(pseudo, avatarBase64, whatsapp);
+                const validation = await validerEtapeAutomatique(NUMERO_ETAPE, TOKEN_ETAPE || key, URL_SITE_SUIVANT);
+
+                playSuccessSound();
+
+                const avatarHtml = avatarBase64
+                    ? `<img src="${avatarBase64}" alt="${escapeHtml(pseudo)}" class="modal-avatar">`
+                    : '';
+
+                const statusText = (inscription.ok && validation.ok)
+                    ? `<div class="server-status ok">[✓] Profil et étape ${NUMERO_ETAPE} synchronisés avec le serveur central.</div>`
+                    : `<div class="server-status warn">[!] Validation locale OK (serveur central : ${escapeHtml(inscription.error || validation.error)}).</div>`;
+
+                details.innerHTML = `${avatarHtml}` +
+                    `Bravo <strong>${escapeHtml(pseudo)}</strong> (<span style="color:#00e5ff">${escapeHtml(whatsapp)}</span>) !<br><br>` +
+                    `<span style="color:#00ff9d; font-size:1.1rem;">FLAG VALIDÉ : <code>${escapeHtml(key)}</code></span><br><br>` +
+                    `Tu as brillamment réussi ce challenge en exploitant l'inspecteur du DOM !` +
+                    `${statusText}`;
+
+                if (URL_SITE_SUIVANT) {
+                    const nextUrl = buildNextUrl(URL_SITE_SUIVANT, pseudo);
+                    nextStepContainer.innerHTML = `<a href="${escapeHtml(nextUrl)}" class="next-step-btn">Passer à l'épreuve suivante &rarr;</a>`;
+                } else {
+                    nextStepContainer.innerHTML = `<p style="color:#00ff9d; margin-bottom:16px;">Félicitations ${escapeHtml(pseudo)}, tu as terminé les 5 étapes !</p>`;
+                }
+
+                modal.style.display = 'flex';
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.textContent = originalBtnText;
             }
         }
 
-        function saveWinner(alias, whatsapp) {
+        function saveWinner(alias, whatsapp, avatarBase64) {
             try {
                 const storageKey = 'cyberguard_winners';
                 const winners = JSON.parse(localStorage.getItem(storageKey) || '[]');
                 winners.push({
                     alias: alias,
                     whatsapp: whatsapp,
+                    avatar: avatarBase64 || '',
                     date: new Date().toLocaleString('fr-FR')
                 });
                 localStorage.setItem(storageKey, JSON.stringify(winners));

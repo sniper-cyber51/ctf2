@@ -378,6 +378,109 @@
             cursor: not-allowed;
         }
 
+        .avatar-upload-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .avatar-preview {
+            display: none;
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid var(--cyber-neon);
+            box-shadow: 0 0 12px rgba(0, 255, 157, 0.35);
+            flex-shrink: 0;
+        }
+
+        .form-group input[type="file"] {
+            flex: 1;
+            width: 100%;
+            padding: 8px 10px;
+            font-size: 0.85rem;
+            cursor: pointer;
+        }
+
+        .form-group input[type="file"]::file-selector-button {
+            background: rgba(0, 255, 157, 0.14);
+            color: var(--cyber-neon);
+            border: 1px solid rgba(0, 255, 157, 0.5);
+            border-radius: 4px;
+            padding: 6px 12px;
+            margin-right: 10px;
+            font-family: var(--font-mono);
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .form-group input[type="file"]::file-selector-button:hover {
+            background: rgba(0, 255, 157, 0.28);
+        }
+
+        .form-group input[type="file"]:disabled::file-selector-button {
+            background: rgba(51, 65, 85, 0.5);
+            color: #64748b;
+            border-color: #475569;
+            cursor: not-allowed;
+        }
+
+        .field-hint {
+            font-family: var(--font-mono);
+            font-size: 0.72rem;
+            color: var(--text-muted);
+        }
+
+        .modal-avatar {
+            width: 84px;
+            height: 84px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid var(--cyber-neon);
+            box-shadow: 0 0 18px rgba(0, 255, 157, 0.45);
+            margin: 0 auto 14px auto;
+            display: block;
+        }
+
+        .server-status {
+            margin-top: 12px;
+            font-family: var(--font-mono);
+            font-size: 0.78rem;
+            color: var(--text-muted);
+        }
+
+        .server-status.ok {
+            color: var(--cyber-neon);
+        }
+
+        .server-status.warn {
+            color: var(--cyber-yellow);
+        }
+
+        .next-step-btn {
+            display: inline-block;
+            margin: 10px 0 18px 0;
+            padding: 12px 22px;
+            background: linear-gradient(90deg, #00ff9d 0%, #00e5ff 100%);
+            color: #050b14;
+            font-family: var(--font-title);
+            font-weight: 800;
+            font-size: 0.9rem;
+            text-decoration: none;
+            border-radius: 6px;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            box-shadow: 0 0 18px rgba(0, 255, 157, 0.4);
+            transition: all 0.25s ease;
+        }
+
+        .next-step-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 0 26px rgba(0, 229, 255, 0.65);
+        }
+
         .submit-btn {
             background: linear-gradient(90deg, #00ff9d 0%, #00e5ff 100%);
             border: none;
