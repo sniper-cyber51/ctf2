@@ -304,19 +304,30 @@
         }
 
         // Envoie la validation automatique de l'étape au serveur Python et prépare la redirection
-        async function validerEtapeAutomatique(numeroEtape, tokenSecret, urlSiteSuivant) {
+        async function validerEtapeAutomatique(numeroEtape, tokenSecret, urlSiteSuivant, whatsappJoueur, avatarBase64 = '') {
             try {
+                const payload = {
+                    pseudo: pseudo,
+                    whatsapp: whatsappJoueur,
+                    etape: numeroEtape,
+                    token: tokenSecret
+                };
+                // Optionnel si inscrireJoueur() a déjà enregistré l'avatar
+                if (numeroEtape === 2 && avatarBase64) {
+                    payload.avatar = avatarBase64;
+                }
                 const res = await fetch(`${SERVEUR_ADMIN_URL}${VALIDATION_ENDPOINT}`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        pseudo: pseudo,
-                        etape: numeroEtape,
-                        token: tokenSecret
-                    })
+                    body: JSON.stringify(payload)
                 });
                 if (!res.ok) {
-                    return { ok: false, error: `HTTP ${res.status}` };
+                    let errMsg = `HTTP ${res.status}`;
+                    try {
+                        const err = await res.json();
+                        if (err && err.error) errMsg = err.error;
+                    } catch (_) {}
+                    return { ok: false, error: errMsg };
                 }
             } catch (e) {
                 return { ok: false, error: "Serveur de validation inaccessible" };
@@ -471,7 +482,7 @@
 
                 // Envoi vers le serveur central Python (inscription + validation étape)
                 const inscription = await inscrireJoueur(pseudo, avatarBase64, whatsapp);
-                const validation = await validerEtapeAutomatique(NUMERO_ETAPE, TOKEN_ETAPE || key, URL_SITE_SUIVANT);
+                const validation = await validerEtapeAutomatique(NUMERO_ETAPE, TOKEN_ETAPE || key, URL_SITE_SUIVANT, whatsapp, avatarBase64);
 
                 playSuccessSound();
 
